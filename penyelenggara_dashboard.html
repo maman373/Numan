@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Penyelenggara Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../../assets/css/style.css" />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#B45309",
+              "dark-bg": "#1C1917",
+              "dark-text": "#F3F4F6",
+              "card-bg-dark": "#292524",
+              "card-bg-light": "#FFFFFF",
+              "accent-red": "#EF4444",
+              "accent-green": "#10B981",
+            },
+          },
+        },
+      };
+
+      /**
+       * Fungsi untuk memuat konten berdasarkan tab yang dipilih
+       */
+      function loadOrganizerContent(tab) {
+        const mainTitle = document.getElementById("main-title");
+        const mainContent = document.getElementById("main-content");
+
+        // Reset status active semua link sidebar
+        document.querySelectorAll(".sidebar-link").forEach((link) => {
+          link.classList.remove(
+            "bg-primary/20",
+            "text-primary",
+            "font-semibold"
+          );
+          link.classList.add("text-gray-400", "hover:bg-gray-700");
+        });
+
+        // Set status active untuk link yang diklik, kecuali Log Out
+        const activeLink = document.getElementById(`link-${tab}`);
+        if (activeLink) {
+          activeLink.classList.remove("text-gray-400", "hover:bg-gray-700");
+          activeLink.classList.add(
+            "bg-primary/20",
+            "text-primary",
+            "font-semibold"
+          );
+        }
+
+        // Tentukan konten yang akan dimuat
+        let contentHtml = "";
+
+        switch (tab) {
+          case "dashboard":
+            mainTitle.innerText = "Dashboard Penyelenggara - Karang Taruna XYZ";
+            contentHtml = generateOrganizerDashboardContent();
+            break;
+          case "event-crud":
+            mainTitle.innerText = "Manajemen Event Saya (CRUD)";
+            contentHtml = generateOrganizerEventCrudContent();
+            break;
+          case "transaction-monitor":
+            mainTitle.innerText = "Monitoring Transaksi & Penarikan Dana";
+            contentHtml = generateOrganizerTransactionMonitorContent();
+            break;
+          default:
+            mainTitle.innerText = "Dashboard Penyelenggara - Karang Taruna XYZ";
+            contentHtml = generateOrganizerDashboardContent();
+        }
+
+        mainContent.innerHTML = contentHtml;
+      }
+
+      // --- Konten Dummy Functions ---
+
+      function generateOrganizerDashboardContent() {
+        return `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-card-bg-light dark:bg-card-bg-dark p-5 rounded-xl shadow-md border-b-4 border-primary">
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Total Event Aktif</p>
+                    <p class="font-title text-3xl mt-1">2</p>
+                </div>
+                <div class="bg-card-bg-light dark:bg-card-bg-dark p-5 rounded-xl shadow-md border-b-4 border-accent-green">
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Tiket Terjual (Total)</p>
+                    <p class="font-title text-3xl mt-1">150</p>
+                </div>
+                <div class="bg-card-bg-light dark:bg-card-bg-dark p-5 rounded-xl shadow-md border-b-4 border-blue-500">
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Total Dana Siap Tarik</p>
+                    <p class="font-title text-3xl mt-1">Rp 750.000</p>
+                </div>
+            </div>
+
+            <a
+                href="#"
+                class="bg-primary hover:bg-amber-700 text-white font-semibold py-2 px-4 rounded-lg mb-6 inline-flex items-center space-x-2 transition duration-300"
+                onclick="loadOrganizerContent('event-crud'); return false;"
+            >
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd"></path>
+                </svg>
+                <span>Buat Event Baru</span>
+            </a>
+
+            <div
+                class="bg-card-bg-light dark:bg-card-bg-dark p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-800"
+            >
+                <h2
+                    class="font-title text-xl mb-4 border-b pb-2 dark:border-gray-700"
+                >
+                    Daftar Event Anda
+                </h2>
+                <div class="overflow-x-auto">
+                    <table
+                        class="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
+                    >
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Nama Acara</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Tanggal</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Status Admin</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Tiket Terjual</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap font-medium">Lomba Futsal Antar RT</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">10/12/2025</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-accent-green/20 text-accent-green">Approved</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">150 / 200</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
+                                    <a href="#" class="text-blue-400 hover:text-blue-600">Edit</a>
+                                    <a href="#" class="text-accent-red hover:text-red-600">Hapus</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap font-medium">Pentas Seni HUT Desa</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">30/12/2025</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-100">Pending</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">0 / 500</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
+                                    <a href="#" class="text-blue-400 hover:text-blue-600">Edit</a>
+                                    <a href="#" class="text-accent-red hover:text-red-600">Hapus</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+      }
+
+      function generateOrganizerEventCrudContent() {
+        return `
+            <div class="mb-6 flex justify-between items-center">
+                <button class="bg-primary text-white py-2 px-4 rounded-lg font-semibold hover:bg-amber-700 transition">
+                    + Buat Event Baru
+                </button>
+                <input type="text" placeholder="Filter Event..." class="py-2 px-4 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-card-bg-dark text-sm" />
+            </div>
+
+            <div class="bg-card-bg-light dark:bg-card-bg-dark p-6 rounded-xl shadow-lg overflow-x-auto">
+                <h3 class="font-semibold text-lg mb-4">Daftar Semua Event (2 Aktif, 1 Draft)</h3>
+                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Judul Event</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Tanggal</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Status Admin</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Peserta / Tiket</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">Lomba Futsal Antar RT</td>
+                            <td class="px-6 py-4 whitespace-nowrap">10/12/2025</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-accent-green/20 text-accent-green">Approved</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">150 / 200</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
+                                <a href="#" class="text-green-400 hover:text-green-600">Lihat Detail</a>
+                                <a href="#" class="text-blue-400 hover:text-blue-600">Edit</a>
+                                <a href="#" class="text-accent-red hover:text-red-600">Hapus</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">Pentas Seni HUT Desa</td>
+                            <td class="px-6 py-4 whitespace-nowrap">30/12/2025</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-100">Pending</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">0 / 500</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
+                                <a href="#" class="text-green-400 hover:text-green-600">Lihat Detail</a>
+                                <a href="#" class="text-blue-400 hover:text-blue-600">Edit</a>
+                                <a href="#" class="text-accent-red hover:text-red-600">Hapus</a>
+                            </td>
+                        </tr>
+                         <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">Rapat Koordinasi Bulanan</td>
+                            <td class="px-6 py-4 whitespace-nowrap">05/01/2026</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 dark:bg-gray-600 dark:text-gray-100">Draft</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">0 / 50</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
+                                <a href="#" class="text-green-400 hover:text-green-600">Lihat Detail</a>
+                                <a href="#" class="text-blue-400 hover:text-blue-600">Edit</a>
+                                <a href="#" class="text-accent-red hover:text-red-600">Hapus</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        `;
+      }
+
+      function generateOrganizerTransactionMonitorContent() {
+        return `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-card-bg-light dark:bg-card-bg-dark p-6 rounded-xl shadow-md border-l-4 border-blue-500">
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Total Pemasukan Kotor</p>
+                    <p class="font-title text-3xl mt-1 text-blue-500">Rp 1.5 Juta</p>
+                </div>
+                <div class="bg-card-bg-light dark:bg-card-bg-dark p-6 rounded-xl shadow-md border-l-4 border-accent-green">
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Dana Siap Tarik</p>
+                    <p class="font-title text-3xl mt-1 text-accent-green">Rp 750.000</p>
+                </div>
+                <div class="bg-card-bg-light dark:bg-card-bg-dark p-6 rounded-xl shadow-md border-l-4 border-primary">
+                    <button class="bg-primary text-white py-2 px-4 rounded-lg font-semibold hover:bg-amber-700 transition w-full">
+                        Ajukan Penarikan Dana
+                    </button>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Min. Penarikan Rp 100.000</p>
+                </div>
+            </div>
+
+            <div class="bg-card-bg-light dark:bg-card-bg-dark p-6 rounded-xl shadow-lg">
+                <h3 class="font-semibold text-xl mb-4">Detail Transaksi Event</h3>
+                 <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">ID Transaksi</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Event / Tiket</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Total Pembayaran</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider">Tanggal</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">TXN-KT-001</td>
+                            <td class="px-6 py-4 whitespace-nowrap">Futsal - Reguler</td>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">Rp 50.000</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-accent-green/20 text-accent-green">Lunas</span>
+                            </td>
+                             <td class="px-6 py-4 whitespace-nowrap text-xs">10/12/2025</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">TXN-KT-002</td>
+                            <td class="px-6 py-4 whitespace-nowrap">Futsal - VIP</td>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">Rp 100.000</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-accent-green/20 text-accent-green">Lunas</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-xs">11/12/2025</td>
+                        </tr>
+                         <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">TXN-KT-003</td>
+                            <td class="px-6 py-4 whitespace-nowrap">Futsal - Reguler</td>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">Rp 50.000</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-100">Pending</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-xs">15/12/2025</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        `;
+      }
+
+      // Load default content on page load
+      document.addEventListener("DOMContentLoaded", () => {
+        loadOrganizerContent("dashboard");
+      });
+    </script>
+  </head>
+  <body
+    class="font-body bg-gray-100 text-gray-800 dark:bg-dark-bg dark:text-dark-text min-h-screen"
+  >
+    <div class="flex">
+      <aside
+        class="w-64 bg-card-bg-dark p-6 min-h-screen border-r border-gray-700 sticky top-0"
+      >
+        <h1
+          class="font-title text-2xl text-primary mb-10 border-b pb-3 border-gray-700"
+        >
+          Penyelenggara Panel
+        </h1>
+        <nav class="space-y-3">
+          <a
+            href="#"
+            id="link-dashboard"
+            onclick="loadOrganizerContent('dashboard'); return false;"
+            class="sidebar-link flex items-center space-x-3 p-3 rounded-lg transition"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"
+              ></path>
+            </svg>
+            <span>Dashboard Saya</span>
+          </a>
+          <a
+            href="#"
+            id="link-event-crud"
+            onclick="loadOrganizerContent('event-crud'); return false;"
+            class="sidebar-link flex items-center space-x-3 p-3 rounded-lg text-gray-400 hover:bg-gray-700 transition"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 5h12a1 1 0 011 1v7a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM2 10a2 2 0 002 2h12a2 2 0 002-2H2z"
+              ></path>
+            </svg>
+            <span>Manajemen Event (CRUD)</span>
+          </a>
+          <a
+            href="#"
+            id="link-transaction-monitor"
+            onclick="loadOrganizerContent('transaction-monitor'); return false;"
+            class="sidebar-link flex items-center space-x-3 p-3 rounded-lg text-gray-400 hover:bg-gray-700 transition"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
+              <path
+                fill-rule="evenodd"
+                d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v1H4V5zm0 13V8h12v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
+            <span>Monitoring Transaksi</span>
+          </a>
+          <hr class="my-2 border-gray-700" />
+          <a
+            href="login.html"
+            class="flex items-center space-x-3 p-3 rounded-lg text-red-400 hover:bg-red-900/50 transition"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M3 3a1 1 0 011-1h6a1 1 0 110 2H4v14h14v-6a1 1 0 112 0v6a2 2 0 01-2 2H4a2 2 0 01-2-2V4a1 1 0 011-1zm10.293 8.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 00-1.414 1.414L14.586 10H7a1 1 0 100 2h7.586l-1.293 1.293z"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
+            <span>Log Out</span>
+          </a>
+        </nav>
+      </aside>
+
+      <div class="flex-1 p-8">
+        <h1 id="main-title" class="font-title text-3xl mb-8"></h1>
+
+        <div id="main-content"></div>
+      </div>
+    </div>
+  </body>
+</html>
